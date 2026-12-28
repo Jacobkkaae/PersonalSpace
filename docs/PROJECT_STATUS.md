@@ -1,15 +1,13 @@
 # PersonalSpace handoff
 
-**2026-12-23 · Last application change reviewed: `d187435` on main (Nov 14).**
+**2026-12-28 · Reviewed on `main` at `ba331e1` · Documentation only**
 
-The recipe work was merged. The repository has sign-in and sign-out, session checks, per-user recipe management, title/category search, and development and production Compose definitions. The last production adjustment made the secure cookie flag depend on `COOKIE_SECURE`.
+**Working baseline:** The local React/Fastify app supports manually provisioned users, login, session checks, logout and private recipe management with title/category search. Recipe selection and form modes are component state, not URLs. No router, installable PWA or same-origin proxy is configured. See [architecture](ARCHITECTURE.md) and [local setup](DEVELOPMENT.md).
 
-**Where to pick up:** The [roadmap](ROADMAP.md) now records the owner's goals for public Linux hosting without Tailscale, a mobile app, supermarket offers, recipe nutrition and pricing, receipt-based budgeting, a redesign and personal organization. No next feature has been selected. This update was documentation only.
+**Next conversation, not authorization:** Review the [proposed sequence](ROADMAP.md#proposed-sequence) and agree on a first routing step. Suggested scope: add React Router to the web workspace, introduce `/login` and a protected `/recipes`, redirect `/` based on session state and reuse the recipe page unchanged. Verify refresh, login return and logout before moving selection to `/recipes/:id`. Discuss the Vite proxy separately. Follow the [collaboration workflow](../AGENTS.md#collaboration).
 
-**Suggested checks when development resumes:**
+**Constraints:** Continue on the laptop. The Linux server is unavailable and a domain purchase is deferred; neither blocks local work. Production Compose omits `COOKIE_SECURE`, publishes the API port and lacks the proposed proxy and frontend fallback. Resolve the [public-access checklist](DEPLOYMENT.md#before-public-access) before going live.
 
-1. On a new machine, follow [local setup](DEVELOPMENT.md).
-2. Run the tests and both type checks, then sign in and create, edit, reload and delete a disposable recipe. Confirm another account cannot see it before deleting it.
-3. Before an HTTPS deployment, check the [cookie configuration gap](DEPLOYMENT.md). For other candidates see the [roadmap](ROADMAP.md).
+**Verification:** Reviewed source, workspace scripts, database schema, migrations, Dockerfiles and Compose definitions. Markdown formatting, local links, heading references and `git diff --check` passed. Application tests, type checks, browser behavior and live deployment were not checked in this documentation pass.
 
-**Verification:** Reconstructed from Git and source inspection. Application tests, browser behavior and live deployment were not verified during this documentation pass.
+**At the next development step:** Run the [local checks](DEVELOPMENT.md#checks) and exercise login, create, edit, reload and delete with a disposable recipe. Before deletion, verify a second account cannot access it.

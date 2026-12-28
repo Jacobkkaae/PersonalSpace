@@ -1,12 +1,16 @@
 # PersonalSpace
 
-PersonalSpace is a personal productivity app. Its first working area is a private recipe collection: sign in, search by title or category, and create, edit or delete recipes with ordered ingredients and instructions.
+PersonalSpace is a personal productivity and learning project. **Today**, it runs locally as a web app with a private recipe collection. Sign in with a manually created account, search by title or category, and create, edit or delete recipes with ordered ingredients and instructions.
+
+**Long term**, the goal is a self-hosted website and installable mobile app with the same core features, backend and data. Start with one owner, keep accounts independent, and eventually allow access over public HTTPS without a VPN. Private data always requires sign-in.
+
+Development uses React and Vite, Fastify, PostgreSQL and shared TypeScript packages in npm workspaces. No domain or production server is needed. URL-based navigation, a Progressive Web App (PWA) and public deployment are future work.
 
 **Returning after a break?** Start with [Project status](docs/PROJECT_STATUS.md).
 **New computer?** Follow [Local development](docs/DEVELOPMENT.md). Git brings over code and documentation, not local credentials, database contents or unpushed changes.
 
 - [Architecture](docs/ARCHITECTURE.md) — where a request goes and which files to change.
-- [Roadmap](docs/ROADMAP.md) — planned features, open questions and suggested technical checks.
-- [Decisions](docs/DECISIONS.md) — conventions and their consequences.
-- [Deployment](docs/DEPLOYMENT.md) — production configuration and checks.
-- [Agent instructions](AGENTS.md) — how to keep the handoff current.
+- [Roadmap](docs/ROADMAP.md) — proposed phases and longer-term features.
+- [Decisions](docs/DECISIONS.md) — commitments, preferences and open choices.
+- [Deployment](docs/DEPLOYMENT.md) — current configuration and blockers before public access.
+- [Agent instructions](AGENTS.md) — collaboration, approvals and handoff.
