@@ -32,19 +32,30 @@ Start the database if stopped, then run `npm run dev:api` and `npm run dev:web` 
 
 ## Development proxy
 
+Open the app using the exact `WEB_ORIGIN` (default `http://localhost:5173`, no trailing slash). A different port or using `127.0.0.1` instead of `localhost` changes the origin. Browsers supply the header automatically; for manual API writes, including login and logout, send `Origin: http://localhost:5173` or the configured equivalent. Missing, null or mismatched origins return 403.
+
 The [Vite server](../apps/web/vite.config.ts) forwards `/api/` requests to Fastify on `127.0.0.1`, stripping `/api`. For example, [proxied health](http://localhost:5173/api/health) reaches `/health`. The port defaults to 3000; if you change `API_PORT` in the root `.env`, restart both servers. No local DNS or production proxy is needed.
 
 The [web client](../apps/web/src/api.ts) defaults to `/api`. An absolute `VITE_API_URL` in `apps/web/.env` bypasses the proxy; for direct cross-origin access, match `WEB_ORIGIN` to the actual browser origin. Restart Vite after changing the override. Never put secrets in Vite variables.
 
 ## Checks
 
-| Command                                         | Scope                                                  |
-| ----------------------------------------------- | ------------------------------------------------------ |
-| `npm test`                                      | Vitest, including password and recipe validation tests |
-| `npm run typecheck:api`                         | API (root `typecheck` also checks only the API)        |
-| `npm run typecheck:web`                         | Web client                                             |
-| `npm run build --workspace @personal-space/web` | Production web build                                   |
-| `npm run format:check`                          | Prettier, without rewriting files                      |
+| Command                                         | Scope                                                |
+| ----------------------------------------------- | ---------------------------------------------------- |
+| `npm test`                                      | Unit and mocked route/client tests; no Docker needed |
+| `npm run test:integration`                      | PostgreSQL sessions and recipe isolation (Docker)    |
+| `npm run typecheck:api`                         | API (root `typecheck` also checks only the API)      |
+| `npm run typecheck:web`                         | Web client                                           |
+| `npm run build --workspace @personal-space/web` | Production web build                                 |
+| `npm run format:check`                          | Prettier, without rewriting files                    |
+
+### Integration tests
+
+With Docker Desktop running, run `npm run test:integration` from the root. No running development database, API or web server is required. The first run may download the PostgreSQL 16 Alpine image.
+
+The [test setup](../apps/api/test/postgres.ts) starts one disposable database per run on a random loopback port, applies the existing migrations and removes the container during teardown. [Worker setup](../apps/api/test/setup.ts) sets the test connection before the API loads. Do not edit your development connection. Add new `*.integration.ts` files under [the API test directory](../apps/api/test/); use distinct test users because files share the database during a run.
+
+### Database changes
 
 After changing the [database schema](../apps/api/src/database/schema.ts), run `npm run db:generate --workspace @personal-space/api`, review the [generated migration](../database/migrations/), then apply it locally with the migration command above. Include migration metadata with the schema change.
 

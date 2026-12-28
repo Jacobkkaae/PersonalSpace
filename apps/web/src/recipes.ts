@@ -1,4 +1,4 @@
-import { apiUrl } from './api';
+import { apiUrl, SessionExpiredError } from './api';
 
 export type RecipeIngredient = {
   id: string;
@@ -49,10 +49,12 @@ export type RecipeInput = {
   }[];
 };
 
-async function readError(response: Response): Promise<string> {
-  const body = (await response.json()) as { error?: string };
+async function checkResponse(response: Response): Promise<void> {
+  if (response.ok) return;
+  if (response.status === 401) throw new SessionExpiredError();
 
-  return body.error ?? 'The request failed.';
+  const body = (await response.json()) as { error?: string };
+  throw new Error(body.error ?? 'The request failed.');
 }
 
 export async function listRecipes(): Promise<Recipe[]> {
@@ -60,9 +62,7 @@ export async function listRecipes(): Promise<Recipe[]> {
     credentials: 'include',
   });
 
-  if (!response.ok) {
-    throw new Error(await readError(response));
-  }
+  await checkResponse(response);
 
   return response.json() as Promise<Recipe[]>;
 }
@@ -77,9 +77,7 @@ export async function createRecipe(input: RecipeInput): Promise<Recipe> {
     body: JSON.stringify(input),
   });
 
-  if (!response.ok) {
-    throw new Error(await readError(response));
-  }
+  await checkResponse(response);
 
   return response.json() as Promise<Recipe>;
 }
@@ -89,17 +87,12 @@ export async function getRecipe(recipeId: string): Promise<Recipe> {
     credentials: 'include',
   });
 
-  if (!response.ok) {
-    throw new Error(await readError(response));
-  }
+  await checkResponse(response);
 
   return response.json() as Promise<Recipe>;
 }
 
-export async function updateRecipe(
-  recipeId: string,
-  input: RecipeInput,
-): Promise<Recipe> {
+export async function updateRecipe(recipeId: string, input: RecipeInput): Promise<Recipe> {
   const response = await fetch(`${apiUrl}/recipes/${recipeId}`, {
     method: 'PUT',
     headers: {
@@ -109,9 +102,7 @@ export async function updateRecipe(
     body: JSON.stringify(input),
   });
 
-  if (!response.ok) {
-    throw new Error(await readError(response));
-  }
+  await checkResponse(response);
 
   return response.json() as Promise<Recipe>;
 }
@@ -122,7 +113,5 @@ export async function deleteRecipe(recipeId: string): Promise<void> {
     credentials: 'include',
   });
 
-  if (!response.ok) {
-    throw new Error(await readError(response));
-  }
+  await checkResponse(response);
 }

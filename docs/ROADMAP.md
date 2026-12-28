@@ -5,7 +5,7 @@ These are goals for discussion, not approved implementation tasks. See the [hand
 ## Proposed sequence
 
 1. **Application structure and routing (complete).** Protected [recipe views and shared layout](ARCHITECTURE.md#current-implementation) use URL navigation. [Vite and Nginx](ARCHITECTURE.md#same-origin-requests) support the shared `/api` prefix and frontend deep links.
-2. **Authentication and security.** Review sessions, improve login validation, add rate limiting, review CSRF defenses, test ownership and prepare secure production settings. Two-factor authentication, passkeys and user-controlled revocation of active sessions are later options.
+2. **Authentication and security (single-user baseline complete).** Login validation, rate limiting, origin checks, session renewal, recipe isolation and production browser policies are verified locally. Address [cross-tab account switching](PROJECT_STATUS.md) before sharing a browser between accounts. Two-factor authentication, passkeys and user-controlled revocation of active sessions are later options.
 3. **UI and UX redesign.** Agree on visual direction, navigation and reusable components. Adapt layouts and interactions to desktop and mobile.
 4. **Progressive Web App.** Make the web app installable and test supported mobile devices.
 5. **Additional features.** Choose priorities together from the product goals below.
@@ -52,10 +52,8 @@ Provide distinct spaces for notes, personal deadlines and a calendar, with links
 
 These are separate from the product goals above.
 
-| Suggested work                      | Done when                                                                                                                     |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Verify HTTPS session configuration  | Login sets a Secure cookie over HTTPS, authenticated requests work, and logout clears it. Local HTTP development still works. |
-| Add user-isolation regression tests | A second user cannot list, read, change or delete the first user's recipes.                                                   |
-| Add a recipe round-trip test        | A recipe retains its ingredient and instruction order after editing and reloading, and deletion removes it.                   |
+| Suggested work               | Done when                                                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Add a recipe round-trip test | A recipe retains its ingredient and instruction order after editing and reloading, and deletion removes it. |
 
 When a priority is agreed, put the immediate next action in [project status](PROJECT_STATUS.md). Remove completed candidates rather than duplicating Git history.

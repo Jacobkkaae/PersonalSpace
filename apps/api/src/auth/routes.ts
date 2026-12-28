@@ -1,30 +1,36 @@
+import rateLimit from '@fastify/rate-limit';
 import type { FastifyPluginAsync } from 'fastify';
+import { z } from 'zod';
 
-import {
-  authenticateUser,
-  createSession,
-  deleteSession,
-  getUserFromSessionToken,
-} from './service.js';
+import { requireAuthentication } from './guard.js';
+import { authenticateUser, createSession, deleteSession } from './service.js';
+import { sessionCookieName, sessionCookieOptions, setSessionCookie } from './sessionCookie.js';
 
-export const sessionCookieName = 'personal_space_session';
+const loginInputSchema = z.object({
+  email: z.string().trim().pipe(z.email()),
+  password: z.string().min(1),
+});
 
 export const authRoutes: FastifyPluginAsync = async (server) => {
+  await server.register(rateLimit, {
+    global: false,
+    errorResponseBuilder: (_request, { statusCode }) => ({
+      statusCode,
+      error: 'Too many login attempts. Try again in a minute.',
+    }),
+  });
 
-  server.post<{
-    Body: {
-      email: string;
-      password: string;
-    };
-  }>('/auth/login', async (request, reply) => {
-    const { email, password } = request.body;
+  const loginOptions = { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } };
+  server.post('/auth/login', loginOptions, async (request, reply) => {
+    const result = loginInputSchema.safeParse(request.body);
 
-    if (!email || !password) {
+    if (!result.success) {
       return reply.code(400).send({
-        error: 'Email and password are required.',
+        error: 'Invalid login data.',
       });
     }
 
+    const { email, password } = result.data;
     const user = await authenticateUser(email, password);
 
     if (!user) {
@@ -33,15 +39,8 @@ export const authRoutes: FastifyPluginAsync = async (server) => {
       });
     }
 
-    const sessionToken = await createSession(user.id);
-
-    reply.setCookie(sessionCookieName, sessionToken, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.COOKIE_SECURE === 'true',
-      path: '/',
-      maxAge: 30 * 24 * 60 * 60,
-    });
+    const { token, expiresAt } = await createSession(user.id);
+    setSessionCookie(reply, token, expiresAt);
 
     return {
       user: {
@@ -58,33 +57,12 @@ export const authRoutes: FastifyPluginAsync = async (server) => {
       await deleteSession(sessionToken);
     }
 
-    reply.clearCookie(sessionCookieName, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.COOKIE_SECURE === 'true',
-      path: '/',
-    });
+    reply.clearCookie(sessionCookieName, sessionCookieOptions());
 
     return { status: 'ok' };
   });
 
-  server.get('/auth/me', async (request, reply) => {
-    const sessionToken = request.cookies[sessionCookieName];
-
-    if (!sessionToken) {
-      return reply.code(401).send({
-        error: 'Not authenticated.',
-      });
-    }
-
-    const user = await getUserFromSessionToken(sessionToken);
-
-    if (!user) {
-      return reply.code(401).send({
-        error: 'Not authenticated.',
-      });
-    }
-
-    return { user };
+  server.get('/auth/me', { preHandler: requireAuthentication }, async (request) => {
+    return { user: request.user };
   });
 };
