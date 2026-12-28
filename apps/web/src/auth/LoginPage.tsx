@@ -2,9 +2,10 @@ import { type SubmitEvent, useState } from 'react';
 
 type LoginPageProps = {
   onLogin: (email: string, password: string) => Promise<void>;
+  sessionExpired: boolean;
 };
 
-export function LoginPage({ onLogin }: LoginPageProps) {
+export function LoginPage({ onLogin, sessionExpired }: LoginPageProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -31,6 +32,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 
       <section>
         <h2>Log in</h2>
+        {sessionExpired && <p role="status">Your session expired. Log in again to continue.</p>}
 
         <form onSubmit={handleSubmit}>
           <label>

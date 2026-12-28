@@ -4,13 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run src",
     "dev": "tsx watch src/server.ts",
     "build": "tsc --noEmit",
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config drizzle.config.ts",
-    "user:create": "tsx src/scripts/create-user.ts",
-    "test": "vitest run src"
+    "user:create": "tsx src/scripts/create-user.ts"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +19,7 @@
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
     "@fastify/cors": "^11.4.1",
+    "@fastify/rate-limit": "^11.3.1",
     "@personal-space/shared": "^1.0.0",
     "dotenv": "^18.0.9",
     "drizzle-orm": "^0.45.4",

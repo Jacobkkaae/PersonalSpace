@@ -1,5 +1,5 @@
-import cors from '@fastify/cors';
 import Fastify from 'fastify';
+import { registerOriginProtection } from './auth/origin.js';
 import { authRoutes } from './auth/routes.js';
 import cookie from '@fastify/cookie';
 import { sql } from 'drizzle-orm';
@@ -13,15 +13,10 @@ const server = Fastify({
 
 server.decorateRequest('user', null);
 
+await registerOriginProtection(server, process.env.WEB_ORIGIN ?? 'http://localhost:5173');
 await server.register(cookie);
 await server.register(authRoutes);
 await server.register(recipeRoutes);
-
-await server.register(cors, {
-  origin: process.env.WEB_ORIGIN ?? 'http://localhost:5173',
-  credentials: true,
-  methods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-});
 
 server.get('/health', async () => {
   return { status: 'ok' };

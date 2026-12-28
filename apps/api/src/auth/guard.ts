@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 import { getUserFromSessionToken } from './service.js';
-import { sessionCookieName } from './routes.js';
+import { sessionCookieName, setSessionCookie } from './sessionCookie.js';
 
 export type AuthenticatedUser = {
   id: string;
@@ -30,9 +30,9 @@ export async function requireAuthentication(
     return;
   }
 
-  const user = await getUserFromSessionToken(sessionToken);
+  const session = await getUserFromSessionToken(sessionToken);
 
-  if (!user) {
+  if (!session) {
     request.user = null;
 
     await reply.code(401).send({
@@ -42,5 +42,8 @@ export async function requireAuthentication(
     return;
   }
 
-  request.user = user;
+  if (session.renewedUntil) {
+    setSessionCookie(reply, sessionToken, session.renewedUntil);
+  }
+  request.user = session.user;
 }

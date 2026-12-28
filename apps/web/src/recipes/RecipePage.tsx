@@ -1,6 +1,7 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useMatch, useNavigate, useParams } from 'react-router';
 
+import { SessionExpiredError } from '../api';
 import { createRecipe, deleteRecipe, getRecipe, updateRecipe, type Recipe } from '../recipes';
 import { RecipeDetail } from './RecipeDetail';
 import { RecipeForm } from './RecipeForm';
@@ -8,7 +9,12 @@ import { RecipeList } from './RecipeList';
 import { draftFromRecipe, emptyDraft, inputFromDraft, type RecipeDraft } from './recipeDraft';
 import './RecipePage.css';
 
-export function RecipePage() {
+type RecipePageProps = {
+  onSessionExpired: (draft?: RecipeDraft) => void;
+  restoredDraft?: RecipeDraft;
+};
+
+export function RecipePage({ onSessionExpired, restoredDraft }: RecipePageProps) {
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [draft, setDraft] = useState<RecipeDraft>(emptyDraft);
   const navigate = useNavigate();
@@ -19,6 +25,27 @@ export function RecipePage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
+  // Inputs can still change while a save is in flight. Ignore late replies after navigation.
+  const currentForm = useRef<{
+    draft: RecipeDraft;
+    onSessionExpired: RecipePageProps['onSessionExpired'];
+  } | null>(null);
+  useLayoutEffect(() => {
+    currentForm.current = { draft, onSessionExpired };
+    return () => {
+      currentForm.current = null;
+    };
+  }, [draft, onSessionExpired]);
+
+  function handleWriteError(error: unknown, fallback: string) {
+    if (currentForm.current?.onSessionExpired !== onSessionExpired) return;
+    if (error instanceof SessionExpiredError) {
+      onSessionExpired(isCreating || isEditing ? currentForm.current.draft : undefined);
+      return;
+    }
+    setError(error instanceof Error ? error.message : fallback);
+  }
+
   useEffect(() => {
     let active = true;
 
@@ -26,7 +53,7 @@ export function RecipePage() {
     setSelectedRecipe(null);
 
     if (!id) {
-      setDraft(emptyDraft());
+      setDraft(restoredDraft ?? emptyDraft());
       return;
     }
 
@@ -35,18 +62,19 @@ export function RecipePage() {
         if (!active) return;
 
         setSelectedRecipe(recipe);
-        setDraft(draftFromRecipe(recipe));
+        setDraft(restoredDraft ?? draftFromRecipe(recipe));
       })
       .catch((error) => {
         if (!active) return;
 
+        if (error instanceof SessionExpiredError) return onSessionExpired(restoredDraft);
         setError(error instanceof Error ? error.message : 'Could not load recipe.');
       });
 
     return () => {
       active = false;
     };
-  }, [id, isEditing, isCreating]);
+  }, [id, isEditing, isCreating, onSessionExpired, restoredDraft]);
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,7 +84,7 @@ export function RecipePage() {
       const recipe = await createRecipe(inputFromDraft(draft));
       navigate(`/recipes/${recipe.id}`, { replace: true });
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Could not save recipe.');
+      handleWriteError(saveError, 'Could not save recipe.');
     } finally {
       setIsSaving(false);
     }
@@ -71,7 +99,7 @@ export function RecipePage() {
       const updated = await updateRecipe(selectedRecipe.id, inputFromDraft(draft));
       navigate(`/recipes/${updated.id}`, { replace: true });
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Could not update recipe.');
+      handleWriteError(saveError, 'Could not update recipe.');
     } finally {
       setIsSaving(false);
     }
@@ -84,7 +112,7 @@ export function RecipePage() {
       await deleteRecipe(selectedRecipe.id);
       navigate('/recipes', { replace: true });
     } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : 'Could not delete recipe.');
+      handleWriteError(deleteError, 'Could not delete recipe.');
     }
   }
 
@@ -101,6 +129,7 @@ export function RecipePage() {
 
   return (
     <>
+      {restoredDraft && <p role="status">Draft restored. Review your changes and save again.</p>}
       {id && selectedRecipe ? (
         <section className="recipe-detail">
           <button type="button" className="back-button" onClick={() => navigate('/recipes')}>
@@ -145,7 +174,11 @@ export function RecipePage() {
           />
         </section>
       ) : (
-        <RecipeList search={search} onSearchChange={setSearch} />
+        <RecipeList
+          search={search}
+          onSearchChange={setSearch}
+          onSessionExpired={onSessionExpired}
+        />
       )}
       {error && (isCreating || selectedRecipe) && (
         <p className="error-message" role="alert">

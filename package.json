@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "vitest run",
+    "test:integration": "vitest run --config apps/api/test/vitest.integration.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "dev:web": "npm run dev --workspace @personal-space/web",

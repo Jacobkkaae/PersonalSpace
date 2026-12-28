@@ -6,6 +6,9 @@ const scrypt = promisify(scryptCallback);
 const saltLength = 16;
 const derivedKeyLength = 64;
 
+// Match the stored format so unknown accounts take the full scrypt verification path.
+export const dummyPasswordHash = `${'00'.repeat(saltLength)}:${'00'.repeat(derivedKeyLength)}`;
+
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(saltLength);
 

@@ -1,11 +1,25 @@
 # PersonalSpace handoff
 
-**2026-12-28 · Phase 1 complete · Phase 2 not started**
+**2026-12-29 · Phase 2 review complete · Ready for Phase 3 design discussion**
 
 **Working baseline:** React Router provides protected UUID recipe URLs, login return and a shared layout. The list, detail and shared create/edit form are separate components. [Vite](DEVELOPMENT.md#development-proxy) and [production Nginx](../apps/web/nginx.conf) strip `/api` before forwarding to Fastify. Nginx supports direct frontend links and refresh. Local launch commands are unchanged.
 
-**Next conversation:** Discuss [Phase 2](ROADMAP.md#proposed-sequence), starting with Zod validation for `POST /auth/login` and regression tests. Review the [login route](../apps/api/src/auth/routes.ts) alongside [manual provisioning](../apps/api/src/scripts/create-user.ts) to avoid locking out existing users. Agree on the first increment before editing. The owner handles Git changes.
+**Login:** The [login route](../apps/api/src/auth/routes.ts) validates the trimmed email with Zod and preserves nonempty passwords exactly. Invalid input returns 400. The [authentication service](../apps/api/src/auth/service.ts) performs one password verification even for unknown accounts, using a dummy hash to avoid skipping scrypt. Unknown emails and wrong passwords return the same 401 without a session. Response times can still vary.
 
-**Constraints:** No blocker for local work. Public deployment is deferred. Production Compose still omits `COOKIE_SECURE` and publishes the API port. Review [public-access requirements](DEPLOYMENT.md#before-public-access) before going live.
+**Rate limit:** The API allows 10 login requests per minute per source IP using in-memory counters. Proxied clients currently share the proxy's limit. Verify trusted client addresses before public deployment.
 
-**Verification:** Web type checking and all five tests passed. Browser checks used a mock API. The production web image built locally, Compose validation and `nginx -t` passed, and isolated Docker checks covered deep links, assets, prefix stripping, headers, cookies and API errors. The proxy tests used temporary backends, not live Fastify or PostgreSQL. Cross-account isolation and live HTTPS remain unverified.
+**CSRF:** [Origin protection](../apps/api/src/auth/origin.ts) checks writes against the exact `WEB_ORIGIN` before authentication, including login and logout. GET, HEAD and OPTIONS are exempt.
+
+**Session expiry:** [Sessions](ARCHITECTURE.md#authentication) renew for 30 days at most once per 24 hours, never past 90 days from login. Successful login removes expired rows. No migration needed. Recipe requests returning 401 redirect to login and back. Interrupted create/edit drafts stay in memory for the same account and form only. Refreshing loses the draft; saving again is manual.
+
+**Integration tests:** [Session tests](../apps/api/test/session.integration.ts) and [recipe isolation tests](../apps/api/test/recipe-isolation.integration.ts) use Fastify injection with real services and a fresh PostgreSQL 16 container. All five recipe operations require authentication. Two accounts verified session-based ownership on creation, list filtering, matching 404 responses for foreign and missing recipes, and unchanged owner data after denied requests. See [running integration tests](DEVELOPMENT.md#integration-tests).
+
+**Next conversation:** Review the existing login, navigation and recipe screens on desktop and mobile. Discuss visual direction and agree on one small Phase 3 step and its verification before editing. Account for the [production browser policies](DEPLOYMENT.md#browser-security-headers) when considering external assets or inline styles. Keep dependency versions unchanged after the [migration tooling review](DEPLOYMENT.md#dependency-review-2026-12-29). Leave [manual provisioning](../apps/api/src/scripts/create-user.ts) unchanged by choice. The owner handles Git changes.
+
+**Before sharing a browser between accounts:** Code review identified a cross-tab case, not yet browser-tested. [App](../apps/web/src/App.tsx) checks the session on mount but does not synchronize login or logout between tabs. An old tab can retain private content and [submit a new recipe](../apps/web/src/recipes.ts) with another account's valid cookie, so no 401 triggers recovery. API ownership checks still apply. Discuss clearing stale views and preventing mismatched saves; verify with two tabs and two test accounts.
+
+**Production checks:** Use [the same production stack on the laptop](DEPLOYMENT.md#checking-production-on-the-laptop) during each phase when needed. Production Compose sets Secure cookies and publishes only Nginx on 127.0.0.1:8080. Public deployment remains deferred: the real ingress, certificate chain, client-IP forwarding, external reachability and Linux host controls require [release checks](DEPLOYMENT.md#before-public-access).
+
+**Final review:** Both type checks, 45 regular tests, 16 isolated PostgreSQL integration tests and the production web build passed.
+
+**Earlier production verification:** Compose validation, Nginx configuration and migrations passed. Local HTTPS checks covered cookie flags, origin rejection and logout invalidation. Over local HTTPS, 17 response checks verified header coverage on pages, assets, API successes and errors. Chrome completed login, recipe creation, editing, refresh, deletion and logout without policy violations. All 12 API responses carried `no-store` with no cache hits. The disposable stack was removed.

@@ -6,6 +6,7 @@
 - **Same-origin API access.** Default to a relative `/api` base so the client needs no deployment hostname. The [Vite proxy](DEVELOPMENT.md#development-proxy) and [Nginx](../apps/web/nginx.conf) strip the prefix, keeping Fastify routes unchanged. Keep both rewrite rules aligned.
 - **Keep the stack.** Continue with TypeScript and npm workspaces, React/Vite, Fastify, PostgreSQL, Drizzle ORM, shared types and Zod validation, Docker Compose and Nginx. Extend the working application rather than rewrite it.
 - **Develop locally first.** Keep production configuration separate and environment-specific values out of application code. A domain, server access and networking services are not development prerequisites.
+- **Test production behavior in the relevant phase.** When Vite or mocks cannot verify a feature, run the production images on the laptop with isolated data. Record what was tested and defer only checks that depend on the final host, public origin or ingress.
 - **One service, independent users.** The website and installable mobile app should share core features, backend and data. Start with one owner but preserve per-user authorization. Keep manual provisioning; no public registration unless explicitly reconsidered.
 - **Public reachability, private data.** Ultimately self-host on the owner's always-on Linux PC over HTTPS. Ordinary browsers and supported mobile devices should not require a VPN, Tailscale or other networking software.
 

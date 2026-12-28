@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
+import { SessionExpiredError } from '../api';
 import { listRecipes, type Recipe } from '../recipes';
 
 type RecipeListProps = {
   search: string;
   onSearchChange: (value: string) => void;
+  onSessionExpired: () => void;
 };
 
-export function RecipeList({ search, onSearchChange }: RecipeListProps) {
+export function RecipeList({ search, onSearchChange, onSessionExpired }: RecipeListProps) {
   const navigate = useNavigate();
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -23,6 +25,7 @@ export function RecipeList({ search, onSearchChange }: RecipeListProps) {
       })
       .catch((error) => {
         if (active) {
+          if (error instanceof SessionExpiredError) return onSessionExpired();
           setError(error instanceof Error ? error.message : 'Could not load recipes.');
         }
       })
@@ -33,7 +36,7 @@ export function RecipeList({ search, onSearchChange }: RecipeListProps) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [onSessionExpired]);
 
   const query = search.trim().toLowerCase();
   const visibleRecipes = recipes.filter(
