@@ -4,12 +4,12 @@ These are goals for discussion, not approved implementation tasks. See the [hand
 
 ## Proposed sequence
 
-1. **Application structure and routing.** Review frontend state and agree on the [route map](ARCHITECTURE.md#proposed-browser-navigation). Introduce React Router incrementally, protect private views, separate recipe screens where useful and establish a shared layout. Evaluate the [Vite proxy](DEVELOPMENT.md#possible-development-proxy) separately.
+1. **Application structure and routing (complete).** Protected [recipe views and shared layout](ARCHITECTURE.md#current-implementation) use URL navigation. [Vite and Nginx](ARCHITECTURE.md#same-origin-requests) support the shared `/api` prefix and frontend deep links.
 2. **Authentication and security.** Review sessions, improve login validation, add rate limiting, review CSRF defenses, test ownership and prepare secure production settings. Two-factor authentication, passkeys and user-controlled revocation of active sessions are later options.
 3. **UI and UX redesign.** Agree on visual direction, navigation and reusable components. Adapt layouts and interactions to desktop and mobile.
 4. **Progressive Web App.** Make the web app installable and test supported mobile devices.
 5. **Additional features.** Choose priorities together from the product goals below.
-6. **Production deployment.** When ready, choose a domain and hosting method, configure DNS, ingress, Nginx, HTTPS and backups, complete the [security and release checks](DEPLOYMENT.md#before-public-access) and verify access to the Linux host without a VPN.
+6. **Production deployment.** When ready, choose a domain and hosting method, configure DNS, ingress, HTTPS and backups, verify Nginx behind the chosen ingress, complete the [security and release checks](DEPLOYMENT.md#before-public-access) and verify access to the Linux host without a VPN.
 
 Phases can overlap. Deployment can move earlier once the application is useful for regular personal use and the public-access checks pass; it need not wait for every feature.
 

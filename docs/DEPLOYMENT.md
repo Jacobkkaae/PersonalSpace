@@ -4,12 +4,14 @@
 
 ## What exists
 
-[Production Compose](../compose.production.yaml) defines PostgreSQL 16 with a persistent volume and no published database port. It publishes the [Fastify API](../apps/api/Dockerfile) on host port 3000 and the [Nginx web image](../apps/web/Dockerfile) on 8080. Neither binding is restricted to loopback. Nginx serves the built Vite files with its default configuration. The repository does not configure TLS, a tunnel, an API reverse proxy or a frontend routing fallback.
+[Production Compose](../compose.production.yaml) defines PostgreSQL 16 with a persistent volume and no published database port. It publishes the [Fastify API](../apps/api/Dockerfile) on host port 3000 and the [Nginx web image](../apps/web/Dockerfile) on 8080. Neither binding is restricted to loopback. TLS and a tunnel are not configured.
+
+The web image installs the [Nginx configuration](../apps/web/nginx.conf) as its default server. It serves the built Vite files and falls back to `index.html` for frontend routes such as `/recipes/<uuid>`. It forwards `/api/` to `http://api:3000/`, removing the prefix and preserving API errors. Bare `/api` and missing files under `/assets/` return 404 rather than the app shell.
 
 Current configuration inputs:
 
 - Supply `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` privately. Compose builds the API connection URL using host `database`; use URL-safe credentials for this interpolation.
-- Set `WEB_ORIGIN` to the exact browser origin, including scheme and non-default port. Today, `VITE_API_URL` must point to a browser-reachable API, not a container name. It is embedded at build time; rebuild the web image after changing it. Never include secrets.
+- Set `WEB_ORIGIN` to the exact browser origin, including scheme and non-default port. Leave `VITE_API_URL` unset for the default `/api`. An absolute override bypasses Nginx’s API route and must be browser-reachable. This value is built into the client; rebuild after changes and never include secrets.
 
 ## Production target
 
@@ -17,7 +19,7 @@ The preferred path is public HTTPS through Cloudflare DNS and Cloudflare Tunnel 
 
 The domain and hosting method are undecided. For example, `https://jacobkramerkaae.dk` could host the application, or `https://app.jacobkramerkaae.dk` could leave the root free for a portfolio. Neither is configured or a default.
 
-In the preferred Compose setup, only the web entry point would receive tunnel traffic. Nginx would serve static assets and fall back to `index.html` for frontend routes such as `/recipes/<uuid>`. It would proxy `/api/` to Fastify on the internal network, stripping the prefix (e.g. `/api/auth/login` → `/auth/login`). Keep API errors out of the frontend fallback. Build the client with `VITE_API_URL=/api` only once that proxy exists.
+In the preferred setup, only Nginx would receive tunnel traffic. Before deployment, verify how the trusted ingress conveys the original HTTPS scheme and client IP. Nginx currently forwards its own connection scheme, which may be HTTP behind a TLS terminator.
 
 ## Before public access
 
