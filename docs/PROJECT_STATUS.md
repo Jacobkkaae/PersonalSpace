@@ -1,6 +1,6 @@
 # PersonalSpace handoff
 
-**2026-12-29 · Phase 2 review complete · Ready for Phase 3 design discussion**
+**2026-12-29 · Phase 1 complete · Phase 2 single-user baseline complete · Ready for Phase 3 design discussion**
 
 **Working baseline:** React Router provides protected UUID recipe URLs, login return and a shared layout. The list, detail and shared create/edit form are separate components. [Vite](DEVELOPMENT.md#development-proxy) and [production Nginx](../apps/web/nginx.conf) strip `/api` before forwarding to Fastify. Nginx supports direct frontend links and refresh. Local launch commands are unchanged.
 
@@ -14,7 +14,7 @@
 
 **Integration tests:** [Session tests](../apps/api/test/session.integration.ts) and [recipe isolation tests](../apps/api/test/recipe-isolation.integration.ts) use Fastify injection with real services and a fresh PostgreSQL 16 container. All five recipe operations require authentication. Two accounts verified session-based ownership on creation, list filtering, matching 404 responses for foreign and missing recipes, and unchanged owner data after denied requests. See [running integration tests](DEVELOPMENT.md#integration-tests).
 
-**Next conversation:** Review the existing login, navigation and recipe screens on desktop and mobile. Discuss visual direction and agree on one small Phase 3 step and its verification before editing. Account for the [production browser policies](DEPLOYMENT.md#browser-security-headers) when considering external assets or inline styles. Keep dependency versions unchanged after the [migration tooling review](DEPLOYMENT.md#dependency-review-2026-12-29). Leave [manual provisioning](../apps/api/src/scripts/create-user.ts) unchanged by choice. The owner handles Git changes.
+**Next conversation:** Review login, navigation and recipe screens on desktop and mobile. Agree on a small Phase 3 design step and its verification before editing. See [routing follow-ups by milestone](ROADMAP.md#phase-1-follow-up-by-milestone) and [production browser policies](DEPLOYMENT.md#browser-security-headers). Keep dependency versions unchanged after the [migration tooling review](DEPLOYMENT.md#dependency-review-2026-12-29). Leave [manual provisioning](../apps/api/src/scripts/create-user.ts) unchanged by choice. The owner handles Git changes.
 
 **Before sharing a browser between accounts:** Code review identified a cross-tab case, not yet browser-tested. [App](../apps/web/src/App.tsx) checks the session on mount but does not synchronize login or logout between tabs. An old tab can retain private content and [submit a new recipe](../apps/web/src/recipes.ts) with another account's valid cookie, so no 401 triggers recovery. API ownership checks still apply. Discuss clearing stale views and preventing mismatched saves; verify with two tabs and two test accounts.
 

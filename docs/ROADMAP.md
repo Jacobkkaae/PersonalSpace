@@ -13,6 +13,17 @@ These are goals for discussion, not approved implementation tasks. See the [hand
 
 Phases can overlap. Deployment can move earlier once the application is useful for regular personal use and the public-access checks pass; it need not wait for every feature.
 
+## Phase 1 follow-up by milestone
+
+Phase 1 is complete for the current recipe app. The production images have run on the laptop over local HTTPS. Keep using the [isolated production setup](DEPLOYMENT.md#checking-production-on-the-laptop) when a change depends on Nginx, browser policies or Secure cookies.
+
+| When                                   | What to revisit                                                                                                                                                                                                                                         |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase 3 redesign                       | Keep direct links, browser history and login return working across desktop and mobile layouts.                                                                                                                                                          |
+| First protected section beyond recipes | Register its routes and navigation. [Login return](../apps/web/src/App.tsx) currently accepts only recipe paths; extend it to known internal destinations and test a signed-out deep link. Decide when the home page should stop defaulting to recipes. |
+| PWA or receipt capture                 | Check installed-app deep links. If a service worker is added, keep API responses out of its cache and SPA fallback. Revisit the [camera policy](DEPLOYMENT.md#browser-security-headers) before enabling receipt photos.                                 |
+| Final host and public ingress          | Repeat direct-link, refresh and API error checks through the public URL. Verify HTTPS, forwarded scheme, real client IPs and external reachability using the [release checklist](DEPLOYMENT.md#before-public-access).                                   |
+
 ## Mobile and design
 
 Prefer one responsive React codebase with the same core features, visual identity, backend and data. A desktop layout might use a sidebar, multi-column overviews and keyboard/mouse controls. Mobile might use bottom navigation, single-column views, touch controls and the camera for receipts. The final design and component boundaries are open.
