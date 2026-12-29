@@ -6,12 +6,12 @@ These are goals for discussion, not approved implementation tasks. See the [hand
 
 1. **Application structure and routing (complete).** Protected [recipe views and shared layout](ARCHITECTURE.md#current-implementation) use URL navigation. [Vite and Nginx](ARCHITECTURE.md#same-origin-requests) support the shared `/api` prefix and frontend deep links.
 2. **Authentication and security (single-user baseline complete).** Login validation, rate limiting, origin checks, session renewal, recipe isolation and production browser policies are verified locally. Address [cross-tab account switching](PROJECT_STATUS.md) before sharing a browser between accounts. Two-factor authentication, passkeys and user-controlled revocation of active sessions are later options.
-3. **UI and UX redesign.** Agree on visual direction, navigation and reusable components. Adapt layouts and interactions to desktop and mobile.
-4. **Progressive Web App.** Make the web app installable and test supported mobile devices.
-5. **Additional features.** Choose priorities together from the product goals below.
+3. **Progressive Web App.** Make the existing web app installable and verify standalone launch, login and deep links on desktop and mobile. Start online-only; defer offline caching and synchronization.
+4. **Additional features.** Choose priorities together from the product goals below. Keep new screens usable on desktop and mobile and reuse components where practical.
+5. **UI and UX redesign.** Use the expanded set of workflows to agree on visual direction, navigation and reusable components. Refine layouts and interactions across desktop and mobile.
 6. **Production deployment.** When ready, choose a domain and hosting method, configure DNS, ingress, HTTPS and backups, verify Nginx behind the chosen ingress, complete the [security and release checks](DEPLOYMENT.md#before-public-access) and verify access to the Linux host without a VPN.
 
-Phases can overlap. Deployment can move earlier once the application is useful for regular personal use and the public-access checks pass; it need not wait for every feature.
+Public deployment stays last for now. Use the [isolated production stack on the laptop](DEPLOYMENT.md#checking-production-on-the-laptop) for earlier checks that need production behavior.
 
 ## Phase 1 follow-up by milestone
 
@@ -19,7 +19,7 @@ Phase 1 is complete for the current recipe app. The production images have run o
 
 | When                                   | What to revisit                                                                                                                                                                                                                                         |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Phase 3 redesign                       | Keep direct links, browser history and login return working across desktop and mobile layouts.                                                                                                                                                          |
+| Phase 5 redesign                       | Keep direct links, browser history and login return working across desktop and mobile layouts.                                                                                                                                                          |
 | First protected section beyond recipes | Register its routes and navigation. [Login return](../apps/web/src/App.tsx) currently accepts only recipe paths; extend it to known internal destinations and test a signed-out deep link. Decide when the home page should stop defaulting to recipes. |
 | PWA or receipt capture                 | Check installed-app deep links. If a service worker is added, keep API responses out of its cache and SPA fallback. Revisit the [camera policy](DEPLOYMENT.md#browser-security-headers) before enabling receipt photos.                                 |
 | Final host and public ingress          | Repeat direct-link, refresh and API error checks through the public URL. Verify HTTPS, forwarded scheme, real client IPs and external reachability using the [release checklist](DEPLOYMENT.md#before-public-access).                                   |
@@ -28,7 +28,7 @@ Phase 1 is complete for the current recipe app. The production images have run o
 
 Prefer one responsive React codebase with the same core features, visual identity, backend and data. A desktop layout might use a sidebar, multi-column overviews and keyboard/mouse controls. Mobile might use bottom navigation, single-column views, touch controls and the camera for receipts. The final design and component boundaries are open.
 
-Start with a PWA if agreed: a web app manifest, icons, standalone display, mobile metadata and installation guidance or a button where supported. Test installation and standalone launch on Android and iOS in supported browsers. Explore push notifications where available.
+Phase 3 covers a web app manifest, icons, standalone display, mobile metadata and installation guidance or a button where supported. Test installation and standalone launch in supported desktop, Android and iOS browsers. Consider push notifications separately.
 
 Treat service workers, offline caching and synchronization as separate decisions. Consider logout, shared devices and sensitive data before storing anything offline. If browser capabilities fall short, investigate Capacitor to package the existing app first. React Native, fully native apps and app store publication are not planned.
 
