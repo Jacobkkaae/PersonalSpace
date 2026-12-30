@@ -13,6 +13,18 @@
 - **One service, independent users.** The website and installable mobile app should share core features, backend and data. Start with one owner but preserve per-user authorization. Keep manual provisioning; no public registration unless explicitly reconsidered.
 - **Public reachability, private data.** Ultimately self-host on the owner's always-on Linux PC over HTTPS. Ordinary browsers and supported mobile devices should not require a VPN, Tailscale or other networking software.
 
+## Phase 4 direction
+
+- **AI receipt recognition.** Prioritize accurate results with few corrections and a target of under one minute from submission to review. Paid cloud APIs are acceptable within a ceiling of **50 DKK per month** for AI usage. Choose based on measured results, not a preference for cloud or local hosting.
+- **One product catalogue across features.** Receipts, recipe ingredients and shopping list entries should be able to reference the same exact product. Keep private purchases and their original amounts separate from changing catalogue data. Product identification can happen after a receipt is saved.
+- **Continuous updates plus manual refresh.** Keep collecting prices automatically. A user-triggered lookup supplements that process when an individual price is stale. Track when each source actually observed the price.
+
+### Options to evaluate, not commitments
+
+Start by comparing lightweight vision models on the same receipts. A structured extraction request with application-side checks may be sufficient. Consider a stronger model for difficult scans or an agent that can search for products and ask follow-up questions only if the benefits justify extra time and cost. No provider, agent framework, spending mechanism or database design has been selected.
+
+Investigate [Prej](https://prej.dk/api) for Danish price lookups and [Open Food Facts](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorial-off-api/) for barcode and nutrition data. Check coverage, quotas, licensing and permitted storage before integration. Do not assume either source covers every item or permits copying a full catalogue.
+
 ## Conventions in the implementation
 
 | Current choice                                                                          | Consequence                                                                                                                      |
