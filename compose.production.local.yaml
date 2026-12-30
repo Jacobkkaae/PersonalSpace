@@ -1,0 +1,4 @@
+services:
+  api:
+    # Forward Docker's stop signal to Node instead of running Node as PID 1.
+    init: true

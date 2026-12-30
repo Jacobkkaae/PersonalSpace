@@ -6,7 +6,7 @@
 
 [Production Compose](../compose.production.yaml) keeps PostgreSQL 16 and the [Fastify API](../apps/api/Dockerfile) on the Compose network without publishing their ports. Only [Nginx](../apps/web/Dockerfile) publishes a host port, HTTP on `127.0.0.1:8080`. The API sets `COOKIE_SECURE: "true"`. Serve the browser over HTTPS through a host-side TLS proxy or tunnel; Compose itself does not terminate TLS.
 
-The web image installs the [Nginx configuration](../apps/web/nginx.conf) as its default server. It serves the built Vite files and falls back to `index.html` for frontend routes such as `/recipes/<uuid>`. It forwards `/api/` to `http://api:3000/`, removing the prefix and preserving API errors. Bare `/api` and missing files under `/assets/` return 404 rather than the app shell.
+The web image installs the [Nginx configuration](../apps/web/nginx.conf) as its default server. It serves the built Vite files and falls back to `index.html` for frontend routes such as `/recipes/<uuid>`. It forwards `/api/` to `http://api:3000/`, removing the prefix and preserving API errors. The PWA manifest at `/manifest.webmanifest` is served as `application/manifest+json`. A missing manifest, bare `/api` and missing files under `/assets/` return 404 rather than the app shell.
 
 Current configuration inputs:
 
@@ -23,13 +23,71 @@ Current configuration inputs:
 
 ## Checking production on the laptop
 
+### Repeatable Windows test
+
+Start Docker Desktop and complete the [one-time Caddy setup](#local-https-on-windows). From the repository root:
+
+| Command               | What it does                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run prod:local`  | Build and start the three containers, apply migrations and run Caddy in this terminal. Leave it open.                                                   |
+| `npm run prod:wifi`   | Start the same stack for [trusted home Wi-Fi](#android-over-trusted-home-wi-fi), with a temporary firewall rule.                                        |
+| `npm run prod:status` | In a second terminal, show containers and check HTTPS through to PostgreSQL.                                                                            |
+| `npm run prod:stop`   | Ask the first terminal to stop Caddy and the containers. Wait for its prompt before restarting. Also stops leftover containers if the launcher is gone. |
+
+For `prod:local`, open [PersonalSpace](https://127.0.0.1:8443) **on the laptop only**. Ctrl+C in the first terminal also requests shutdown. If interrupted, use `npm run prod:stop` and check status. No firewall changes are needed.
+
+The [launcher](../scripts/production-local.ps1) uses the **personalspace-local** project in Docker Desktop, separate from development and previous disposable checks. Its PostgreSQL volume keeps test accounts and recipes across restarts. Keep the generated database password file at `%LOCALAPPDATA%\PersonalSpace\production-local.env` with that volume. It is not your app password.
+
+**Once per test database**, create your own login in a second terminal while the stack runs:
+
+```powershell
+docker exec -it personalspace-local-api-1 npm run user:create
+```
+
+### Manual disposable checks
+
 Keep the [normal Vite workflow](DEVELOPMENT.md) unchanged. Use the same production file with a **separate Compose project name** and disposable credentials. A different file name alone does not isolate Compose services. Set `WEB_ORIGIN` to the exact HTTPS test URL, not the internal HTTP address. Keep the local certificate and private key outside the build context.
 
 1. Choose a fresh project name and provide test-only database values. For example, use `docker compose -p personalspace-check --env-file .env.production.local -f compose.production.yaml` as the prefix for each command below. Ensure shell variables do not override the test values.
 2. Run `config --quiet`, then `up --build -d --wait`. Confirm with `ps` that only Nginx publishes a port. Run `exec web nginx -t`, then `exec api npm run db:migrate` and `exec api npm run user:create` against the fresh database.
-3. Use a temporary HTTPS listener on loopback (for example `https://127.0.0.1:8443`) forwarding to `http://127.0.0.1:8080` without rewriting the browser's Origin header. Check login, cookie flags, refresh, a protected deep link, recipe writes, rejection of a foreign origin and logout. This does not verify the public TLS chain or forwarded client IPs.
+3. Use [local Caddy](#local-https-on-windows) with `WEB_ORIGIN=https://127.0.0.1:8443`. Check login, cookie flags, refresh, a protected deep link, recipe writes, rejection of a foreign origin and logout. This does not verify the public TLS chain or forwarded client IPs.
 4. Inspect the browser console for policy violations. Check headers on the app shell, assets, authenticated API responses and errors (including 401 and 404). Verify that only API responses carry `no-store`.
 5. Stop the listener and use `down` with the same project prefix. Only add `--volumes` when discarding a verified disposable test project. Never remove the real database volume.
+
+### Local HTTPS on Windows
+
+By default the [local Caddy configuration](../Caddyfile.local) accepts HTTPS only on `127.0.0.1:8443` and forwards to Nginx at `127.0.0.1:8080`. It uses HTTP/1.1 and HTTP/2 over TCP, with no UDP, HTTP redirect or admin listener. Laptop-only checks need no firewall change. For phone testing use the [Wi-Fi instructions](#android-over-trusted-home-wi-fi) instead. Neither setup changes Vite.
+
+**Once per laptop:** Install Caddy with `winget install --id CaddyServer.Caddy --exact --source winget --scope user` and open a new terminal so it picks up the updated PATH.
+
+**For manual checks only:** From the repository root in a separate terminal, run the following. The repeatable launcher already runs Caddy for you.
+
+```powershell
+caddy run --config Caddyfile.local --adapter caddyfile
+```
+
+On first start, Caddy creates a dedicated certificate authority (CA) named PersonalSpace Local. Automatic trust installation is disabled. To trust it for the current Windows user, inspect the root from this local Caddy instance in a second PowerShell terminal, then match the subject and thumbprint in the Windows confirmation:
+
+```powershell
+$root = Join-Path $env:APPDATA 'Caddy\pki\authorities\personalspace\root.crt'
+[Security.Cryptography.X509Certificates.X509Certificate2]::new($root) | Format-List Subject, Thumbprint
+Import-Certificate -FilePath $root -CertStoreLocation Cert:\CurrentUser\Root
+```
+
+Trust applies to certificates signed by this CA, not just PersonalSpace. Keep the private keys in Caddy's profile directory; never copy them into the repository or to another device. Caddy renews the site certificate automatically. To withdraw trust, use `certmgr.msc` → Trusted Root Certification Authorities → Certificates and remove only the PersonalSpace Local root matching that thumbprint.
+
+Open [the HTTPS app](https://127.0.0.1:8443) without a certificate warning and check [database health](https://127.0.0.1:8443/api/health/database). Use the exact IP, not `localhost`: the certificate and write-origin check depend on it. Stop Caddy with Ctrl+C when finished. The CA and its trust persist between runs.
+
+### Android over trusted home Wi-Fi
+
+Use only on a trusted network. A private IP or Windows firewall profile does not mean the network is trustworthy. Other devices on the subnet can reach the login screen, but private data still requires a session.
+
+1. Connect the laptop and phone to the same Wi-Fi. Stop any previous launcher before changing modes. Run `npm run prod:wifi` from the repository root. Check the displayed network before accepting the Windows administrator prompt for the [firewall monitor](../scripts/wifi-firewall.ps1).
+2. Open the printed HTTPS address **on both devices**. The API accepts writes from that exact origin. The [laptop commands](#repeatable-windows-test) share the same accounts and recipes, but different addresses have separate browser sessions. If the laptop IP changes, use the new URL and reinstall the phone shortcut or app if necessary.
+3. The rule permits only Caddy on the detected Wi-Fi interface, current profile, laptop IPv4 address, local subnet and TCP port 8443. The monitor removes it on shutdown, detected network change or after one hour. Stop before switching networks. Docker and Vite bindings are unchanged.
+4. Transfer **only** the public `root.crt` from the [Windows setup](#local-https-on-windows) to the phone via a trusted channel, such as paired Bluetooth or USB. In Android Settings search for **Install a certificate**, choose **CA certificate** (not Wi-Fi certificate) and select the file. This trusts the CA beyond PersonalSpace in clients that accept user-installed roots. Remove just this user CA when no longer needed.
+5. In Android Chrome open the Wi-Fi URL and check for login without a certificate warning. If Chrome still marks the connection insecure after installing the CA, force-stop Chrome in Android Settings and reopen it. This resolved a shortcut-only install prompt on Chrome 159. Do not bypass warnings.
+6. Use `npm run prod:stop` in another terminal. If the firewall monitor itself was interrupted, inspect `Get-NetFirewallRule -Name 'PersonalSpace-WiFi-*'` and remove only the matching stale rule in administrator PowerShell.
 
 ## Production target
 

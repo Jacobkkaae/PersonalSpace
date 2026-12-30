@@ -1,0 +1,28 @@
+{
+  "id": "/",
+  "name": "PersonalSpace",
+  "short_name": "PersonalSpace",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#355e52",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/icons/ps-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/ps-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/ps-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
