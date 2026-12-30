@@ -1,0 +1,28 @@
+{
+	admin off
+	auto_https disable_redirects
+	skip_install_trust
+	servers {
+		protocols h1 h2
+	}
+
+	pki {
+		ca personalspace {
+			name "PersonalSpace Local"
+		}
+	}
+}
+
+# Default to this laptop. For Wi-Fi tests set both values in the test shell only.
+https://{$PS_TEST_HOST:127.0.0.1}:8443 {
+	bind {$PS_TEST_HOST:127.0.0.1}
+	tls {
+		issuer internal {
+			ca personalspace
+		}
+	}
+
+	@outside not remote_ip {$PS_TEST_SUBNET:127.0.0.1}
+	respond @outside 403
+	reverse_proxy 127.0.0.1:8080
+}

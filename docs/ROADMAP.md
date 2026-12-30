@@ -6,7 +6,7 @@ These are goals for discussion, not approved implementation tasks. See the [hand
 
 1. **Application structure and routing (complete).** Protected [recipe views and shared layout](ARCHITECTURE.md#current-implementation) use URL navigation. [Vite and Nginx](ARCHITECTURE.md#same-origin-requests) support the shared `/api` prefix and frontend deep links.
 2. **Authentication and security (single-user baseline complete).** Login validation, rate limiting, origin checks, session renewal, recipe isolation and production browser policies are verified locally. Address [cross-tab account switching](PROJECT_STATUS.md) before sharing a browser between accounts. Two-factor authentication, passkeys and user-controlled revocation of active sessions are later options.
-3. **Progressive Web App.** Make the existing web app installable and verify standalone launch, login and deep links on desktop and mobile. Start online-only; defer offline caching and synchronization.
+3. **Progressive Web App (online-only baseline complete).** Installation and standalone launch verified on Windows and Android. Login and recipe deep links verified in the desktop browser and installed Android app. iOS remains unverified.
 4. **Additional features.** Choose priorities together from the product goals below. Keep new screens usable on desktop and mobile and reuse components where practical.
 5. **UI and UX redesign.** Use the expanded set of workflows to agree on visual direction, navigation and reusable components. Refine layouts and interactions across desktop and mobile.
 6. **Production deployment.** When ready, choose a domain and hosting method, configure DNS, ingress, HTTPS and backups, verify Nginx behind the chosen ingress, complete the [security and release checks](DEPLOYMENT.md#before-public-access) and verify access to the Linux host without a VPN.
@@ -28,7 +28,7 @@ Phase 1 is complete for the current recipe app. The production images have run o
 
 Prefer one responsive React codebase with the same core features, visual identity, backend and data. A desktop layout might use a sidebar, multi-column overviews and keyboard/mouse controls. Mobile might use bottom navigation, single-column views, touch controls and the camera for receipts. The final design and component boundaries are open.
 
-Phase 3 covers a web app manifest, icons, standalone display, mobile metadata and installation guidance or a button where supported. Test installation and standalone launch in supported desktop, Android and iOS browsers. Consider push notifications separately.
+Phase 3 includes a web app manifest, icons, standalone display and mobile metadata. Revisit installation guidance or an in-app install button only when PersonalSpace is hosted on a public domain in Phase 6. Consider push notifications separately.
 
 Treat service workers, offline caching and synchronization as separate decisions. Consider logout, shared devices and sensitive data before storing anything offline. If browser capabilities fall short, investigate Capacitor to package the existing app first. React Native, fully native apps and app store publication are not planned.
 
