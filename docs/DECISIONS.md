@@ -16,7 +16,7 @@
 ## Phase 4 direction
 
 - **AI receipt recognition.** Prioritize accurate results with few corrections and a target of under one minute from submission to review. Paid cloud APIs are acceptable within a ceiling of **50 DKK per month** for AI usage. Choose based on measured results, not a preference for cloud or local hosting.
-- **First experiment only.** Compare GPT-6 Luna and GPT-5.4 mini on the same redacted copies. Keep signed receipt entries in order and suggest links from discounts to purchases or returns. This lets us verify the arithmetic without inventing a link or subtracting a discount twice. The [offline experiment](RECEIPTS_AND_PRODUCTS.md#first-experiment) is not an application or database contract.
+- **First experiment only.** Compare GPT-6 Luna, GPT-5.4 mini and GPT-6.1 Terra on the same redacted copies. The owner prefers Luna to mini; no final model choice yet. Keep signed receipt entries in order and suggest links from discounts to purchases or returns. This lets us verify the arithmetic without inventing a link or subtracting a discount twice. The [experiment](RECEIPTS_AND_PRODUCTS.md#first-experiment) is not an application or database contract.
 - **One product catalogue across features.** Receipts, recipe ingredients and shopping list entries should be able to reference the same exact product. Keep private purchases and their original amounts separate from changing catalogue data. Product identification can happen after a receipt is saved.
 - **Continuous updates plus manual refresh.** Keep collecting prices automatically. A user-triggered lookup supplements that process when an individual price is stale. Track when each source actually observed the price.
 

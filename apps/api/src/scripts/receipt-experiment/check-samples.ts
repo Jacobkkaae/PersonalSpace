@@ -1,23 +1,11 @@
-import { readFile, stat } from 'node:fs/promises';
+import { stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { z } from 'zod';
 
-import { checkReceipt, receiptSchema } from './receipt.js';
-
-const samplesSchema = z
-  .array(
-    z.strictObject({
-      images: z.array(z.string().regex(/^[a-z0-9_-]+\.png$/i)).min(1),
-      notes: z.string(),
-      expected: receiptSchema,
-    }),
-  )
-  .min(1);
+import { checkReceipt } from './receipt.js';
+import { folder, readSamples } from './samples.js';
 
 // Run from the repository root. Read only the explicit, private list, never the originals.
-const folder = resolve('TestImages', 'benchmark');
-const raw = await readFile(resolve(folder, 'expected.json'), 'utf8');
-const samples = samplesSchema.parse(JSON.parse(raw));
+const samples = await readSamples();
 const seen = new Set<string>();
 let entryCount = 0;
 

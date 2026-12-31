@@ -6,6 +6,10 @@
   "scripts": {
     "test": "vitest run",
     "receipts:check": "tsx apps/api/src/scripts/receipt-experiment/check-samples.ts",
+    "receipts:scan": "tsx apps/api/src/scripts/receipt-experiment/scan.ts",
+    "receipts:batch": "tsx apps/api/src/scripts/receipt-experiment/scan.ts --remaining",
+    "receipts:mini": "tsx apps/api/src/scripts/receipt-experiment/scan.ts --mini",
+    "receipts:terra": "tsx apps/api/src/scripts/receipt-experiment/scan.ts --terra",
     "test:integration": "vitest run --config apps/api/test/vitest.integration.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

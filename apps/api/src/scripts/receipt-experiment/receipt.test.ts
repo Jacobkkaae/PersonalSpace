@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { checkReceipt, receiptSchema, type Receipt } from './receipt.js';
+import { compareReceipt, remainingImages } from './samples.js';
 
 // Fictional examples only. Running the test suite never requires private receipts.
 const purchase: Receipt['entries'][number] = {
@@ -38,6 +39,68 @@ const receipt: Receipt = {
 };
 
 describe('receipt experiment', () => {
+  it('schedules all ten Terra photos independently of earlier models and skips recorded attempts', () => {
+    const files = ['06-luna-123.json', '01a-mini-123.json', '08-mini-456-failed.json'];
+    const first = remainingImages(files, 'terra');
+    expect(first).toHaveLength(10);
+    expect(first).toContain('06.png');
+    expect(
+      remainingImages([...files, '06-terra-123.json', '08-terra-456-failed.json'], 'terra'),
+    ).toEqual(first.filter((image) => image !== '06.png' && image !== '08.png'));
+  });
+
+  it('includes the pilot for mini and skips only previous mini attempts', () => {
+    const files = ['06-luna-123.json', '01a-mini-123.json', '08-mini-456-failed.json'];
+    expect(remainingImages(files, 'mini')).toEqual([
+      '01b.png',
+      '02a.png',
+      '02b.png',
+      '03.png',
+      '04.png',
+      '05.png',
+      '06.png',
+      '07.png',
+    ]);
+    expect(remainingImages(files, 'luna')).toHaveLength(9);
+  });
+
+  it('only schedules the nine follow-up photos, skipping previous attempts', () => {
+    expect(remainingImages(['06.png', '09.png', 'expected.json'])).toEqual([
+      '01a.png',
+      '01b.png',
+      '02a.png',
+      '02b.png',
+      '03.png',
+      '04.png',
+      '05.png',
+      '07.png',
+      '08.png',
+    ]);
+    expect(remainingImages(['01a-luna-123.json', '08-luna-456-failed.json'])).toEqual([
+      '01b.png',
+      '02a.png',
+      '02b.png',
+      '03.png',
+      '04.png',
+      '05.png',
+      '07.png',
+    ]);
+  });
+
+  it('compares fields and extra entries without relying on equal totals', () => {
+    const result = compareReceipt(receipt, {
+      ...receipt,
+      date: null,
+      entries: [{ ...purchase, category: 'non-food' }, discount, purchase],
+    });
+    expect(result.matchingAmounts).toBe(2);
+    expect(result.differences.map((change) => change.field)).toEqual([
+      'date',
+      'Entry 1 category',
+      'Entry 3',
+    ]);
+  });
+
   it('counts each printed amount once, including linked discounts', () => {
     expect(checkReceipt(receiptSchema.parse(receipt))).toEqual({
       sumOre: 1063,

@@ -1,12 +1,16 @@
 # PersonalSpace handoff
 
-**2026-12-31 · Phase 4 — Receipt recognition · Offline baseline ready**
+**2026-12-31 · Phase 4 — Receipt recognition · Three-model pilot complete**
 
-**Start here:** The [first experiment](RECEIPTS_AND_PRODUCTS.md#first-experiment) has a standalone [Zod schema and arithmetic checks](../apps/api/src/scripts/receipt-experiment/receipt.ts). No API connection, paid calls, app integration or database changes. The owner asked to stop before connecting to the API.
+**Start here:** Review the [three-model comparison](RECEIPTS_AND_PRODUCTS.md#first-experiment) before moving on. GPT-6.1 Terra ran once per prepared photo, with the same settings as GPT-6 Luna and GPT-5.4 mini. The owner prefers Luna to mini. Terra matched 117/118 descriptions and 20/20 printed quantities vs Luna’s 99/118 and 19/20. On one faint receipt Terra had three price differences that cancelled out. Signed amounts matched the reference on 115/118 entries for Terra vs 116/118 for Luna. A balanced draft still needs review.
 
-**Verified:** `npm run receipts:check` passed on the laptop: 8 receipts, 10 prepared photos, 107 signed entries. All expected totals balance. Missing dates, faint text and unallocated discounts still need review; recognition accuracy is not yet measured. `npm test` passed (53 tests including 8 fictional receipt cases) and `npm run typecheck:api` passed. The private images and answer key are local only, excluded from Git and both container build contexts.
+**Timing and usage:** All 30 attempts produced drafts in under a minute, without retries. Terra median 10.69 seconds vs Luna 6.53; Terra was slower on every photo. Terra used 24,894 input tokens (23,186 cache writes) and 7,657 output tokens. Estimated total for all three models: USD 0.167774 before tax. Human correction time has not been measured.
 
-**Next conversation:** Agree on the first API call and usage cap. The owner accepts redacted copies and a USD 5 prepaid credit purchase if needed. That is different from the proposed 5 DKK experiment usage limit and the 50 DKK monthly ceiling. Check available credits, model access and current pricing. Keep the key server-side and out of chat. Start with one prepared supermarket photo, then compare GPT-6 Luna and GPT-5.4 mini on identical inputs. Measure corrections, unflagged mistakes, time to reviewable output (target under a minute) and actual cost including retries.
+**Verified:** All 8 reference receipts balance (107 entries before repeat photos). `npm test` passed (64 tests including equal request settings, pricing and batch selection) and `npm run typecheck:api` passed. Images, answer key and scan reports are local only, excluded from Git and both container build contexts.
+
+**Paused after the pilot:** The [standalone experiment](../apps/api/src/scripts/receipt-experiment/) sends prepared images to the OpenAI Responses API, validates structured drafts and compares them with private reference data. No receipt UI, application routes or database changes yet. No technical blocker.
+
+**Next conversation:** Discuss Terra’s description and quantity gains versus Luna’s speed and cost. The owner is still considering the choice. Review the saved results without rerunning paid scans. Then sketch how to review, correct and confirm a receipt before designing tables. Preserve unknown products and keep confirmed spending independent of the catalogue. Fresh phone photos can help measure correction time. The proposed 5 DKK experiment allowance is not an enforced limit; the monthly AI ceiling is 50 DKK.
 
 **Open choices:** No production provider selected. Gemini or a local comparison remains optional. See the [design brief](RECEIPTS_AND_PRODUCTS.md#hosting-and-cost) for hosting trade-offs.
 

@@ -1,6 +1,6 @@
 # Receipts, spending and the product catalogue
 
-**Phase 4 design brief · 2026-12-31 · Offline recognition experiment**
+**Phase 4 design brief · 2026-12-31 · Receipt recognition experiment**
 
 The first question is practical: **Can I photograph a Danish supermarket receipt and find out where my money goes without typing every purchase?** The longer-term question is different: **What would it cost to buy these exact products today, and where should I shop?** A receipt answers the first question and contributes evidence towards the second. It is not a live price list.
 
@@ -48,11 +48,37 @@ Compute amounts and comparisons from confirmed purchases, not AI-generated summa
 
 ## First experiment
 
-**Offline preparation complete.** Compare GPT-6 Luna and GPT-5.4 mini before building an upload screen, choosing a database schema or integrating a product API. The experiment should answer whether a lightweight model is good enough and which errors cost the most time to fix.
+**Three-model comparison complete (2026-12-31).** Each model scanned the same 10 photos once. The sample contains 8 distinct receipts, including only 6 supermarket receipts. This is a pilot, not an estimate of accuracy across stores.
+
+| Measure                                              |   GPT-6 Luna | GPT-5.4 mini | GPT-6.1 Terra |
+| ---------------------------------------------------- | -----------: | -----------: | ------------: |
+| Printed totals matching the reference                |        10/10 |        10/10 |         10/10 |
+| Drafts whose signed entries sum to the printed total |         9/10 |         9/10 |         10/10 |
+| Photos with every signed amount matching             |         9/10 |         8/10 |          9/10 |
+| Signed amounts matching after aligning rows          |      116/118 |      111/118 |       115/118 |
+| Exact description matches after aligning rows        |       99/118 |       91/118 |       117/118 |
+| Printed quantities recovered                         |        19/20 |        17/20 |         20/20 |
+| Median / slowest time (seconds)                      | 6.53 / 12.80 | 9.22 / 18.53 | 10.69 / 20.41 |
+| Estimated USD for ten scans, before tax              |     0.008267 |     0.090531 |      0.068976 |
+
+Mini omitted a discount. Its raw positional score (107/118) treats subsequent rows as shifted. Manually realigning those rows gives 111/118, counting the omission once. On different photos, mini and Terra each had three price differences that cancelled out. Terra flagged just one of those prices. Keep review available even when a draft balances.
+
+Terra was slower than Luna on all ten photos, but matched more printed text and quantities. Its only description difference appears to be punctuation missing from the original answer key. Scores use the unchanged key, not a retrospective correction. The faintest prices and one partially visible time remain uncertain. Compare actual review effort before choosing a production model.
 
 Run `npm run receipts:check` from the repository root on the laptop. The [checker](../apps/api/src/scripts/receipt-experiment/check-samples.ts) reads the private `TestImages/benchmark/expected.json` array. Each record contains `images` (prepared PNG basenames), `notes` (ambiguities for human review) and `expected` (one [draft](../apps/api/src/scripts/receipt-experiment/receipt.ts) per receipt). It checks file presence, structure, links, signs, quantities and totals, not image recognition. A review note is not a failed check. Fresh clones can run `npm test` with [fictional examples](../apps/api/src/scripts/receipt-experiment/receipt.test.ts) alone.
 
 The private baseline contains six Danish supermarket receipts and two non-food receipts photographed twice each. Treat the two angles as separate scans of the same purchase. Two multi-receipt images and a Norwegian receipt are outside the baseline. Only use the prepared copies for the comparison, never send expected answers or notes, and keep originals, results and credentials out of Git. The copies still reveal purchases.
+
+**Paid commands** from the root use [Responses API requests](../apps/api/src/scripts/receipt-experiment/recognize.ts) with `OPENAI_API_KEY` from the root `.env`. All three models use the same instructions, low reasoning, high image detail, a 4,096 output token limit and `store: false`. The [runner](../apps/api/src/scripts/receipt-experiment/scan.ts) saves a timestamped report under `TestImages/benchmark/` after each attempt. Read the reports to review results without another charge.
+
+- `npm run receipts:scan` makes a new paid request for the prepared pilot `06.png` every time.
+- `npm run receipts:batch` processes the other nine prepared photos with Luna.
+- `npm run receipts:mini` processes all ten prepared photos with GPT-5.4 mini, including the pilot.
+- `npm run receipts:terra` processes all ten prepared photos with GPT-6.1 Terra, including the pilot.
+
+All batches run sequentially, skip existing reports for that model (including recorded failures), never retry automatically and stop on service or network failure. Removing reports makes those photos eligible again.
+
+The timer includes reading the image, the network request, parsing and validation. USD estimates use reported usage and standard rates for [Luna](https://developers.openai.com/api/docs/models/gpt-6-luna), [mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) and [Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra), not an invoice or spending cap. [Comparison](../apps/api/src/scripts/receipt-experiment/samples.ts) is by printed position: missing entries can shift later rows. Inspect differences against the photo before counting corrections.
 
 ### Reading a receipt
 
@@ -91,13 +117,13 @@ A matching total is useful but insufficient: two wrong prices can cancel out, or
 
 ### Hosting and cost
 
-Only the first pair is planned for the initial comparison:
+The three OpenAI models were tested; the alternatives remain open:
 
-| Option                                  | Why consider it                                        | What to check                                                                                                 |
-| --------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| OpenAI GPT-6 Luna and GPT-5.4 mini      | Compare two price points with one provider.            | Does mini reduce corrections enough to justify the extra cost or time?                                        |
-| Google Gemini 3.1 Flash-Lite            | Alternative lightweight cloud model.                   | Compare on the same scans; check current account and data-handling terms.                                     |
-| Local Qwen3-VL, initially 4B via Ollama | Learn about self-hosting without per-call API charges. | Test actual GPU use, memory, cold starts, speed and electricity use. Smaller or larger variants are optional. |
+| Option                                            | Why consider it                                        | What to check                                                                                                 |
+| ------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| OpenAI GPT-6 Luna, GPT-5.4 mini and GPT-6.1 Terra | Compare three price points with one provider.          | Does Terra save enough correction time to justify the extra wait and cost over Luna?                          |
+| Google Gemini 3.1 Flash-Lite                      | Alternative lightweight cloud model.                   | Compare on the same scans; check current account and data-handling terms.                                     |
+| Local Qwen3-VL, initially 4B via Ollama           | Learn about self-hosting without per-call API charges. | Test actual GPU use, memory, cold starts, speed and electricity use. Smaller or larger variants are optional. |
 
 The intended Linux host reportedly has a GTX 1080 with 8 GB video memory, roughly a Ryzen 5 3600X and likely 16 GB system RAM (possibly 32 GB). These are owner estimates, not a hardware audit. Model download size alone does not establish that image processing fits in GPU memory. No hardware purchase is planned.
 
@@ -164,7 +190,7 @@ Later options are splitting purchases across stores or allowing equivalent produ
 
 ## Proposed sequence and open decisions
 
-The offline part of step 1 is complete. Discuss each further step and its verification before implementation.
+The first model comparison in step 1 is complete. Discuss each further step and its verification before implementation.
 
 1. **Recognition experiment:** measure real scans and inspect failure cases together.
 2. **Receipt design:** agree on ownership, image retention, categories, corrections, discounts and duplicate handling. Decide how unidentified lines can later reference products.
