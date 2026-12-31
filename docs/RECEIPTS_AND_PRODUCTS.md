@@ -1,10 +1,10 @@
 # Receipts, spending and the product catalogue
 
-**Phase 4 design brief · 2026-12-30 · Planning, not an implementation specification**
+**Phase 4 design brief · 2026-12-31 · Offline recognition experiment**
 
 The first question is practical: **Can I photograph a Danish supermarket receipt and find out where my money goes without typing every purchase?** The longer-term question is different: **What would it cost to buy these exact products today, and where should I shop?** A receipt answers the first question and contributes evidence towards the second. It is not a live price list.
 
-Read the [handoff](PROJECT_STATUS.md) for the next action, [decisions](DECISIONS.md#phase-4-direction) for agreed constraints and [roadmap](ROADMAP.md) for the wider project. If starting a development session, begin with the [recognition experiment](#first-experiment). Nothing here selects a provider, approves spending or defines a database migration.
+Read the [handoff](PROJECT_STATUS.md) for the next action, [decisions](DECISIONS.md#phase-4-direction) for agreed constraints and [roadmap](ROADMAP.md) for the wider project. The [recognition experiment](#first-experiment) does not select a production provider or define a database migration.
 
 ## What the owner wants
 
@@ -48,7 +48,20 @@ Compute amounts and comparisons from confirmed purchases, not AI-generated summa
 
 ## First experiment
 
-**Proposed next step, not yet approved:** compare extraction quality before building an upload screen, choosing a database schema or integrating a product API. The experiment should answer whether a lightweight model is good enough and which errors cost the most time to fix.
+**Offline preparation complete.** Compare GPT-6 Luna and GPT-5.4 mini before building an upload screen, choosing a database schema or integrating a product API. The experiment should answer whether a lightweight model is good enough and which errors cost the most time to fix.
+
+Run `npm run receipts:check` from the repository root on the laptop. The [checker](../apps/api/src/scripts/receipt-experiment/check-samples.ts) reads the private `TestImages/benchmark/expected.json` array. Each record contains `images` (prepared PNG basenames), `notes` (ambiguities for human review) and `expected` (one [draft](../apps/api/src/scripts/receipt-experiment/receipt.ts) per receipt). It checks file presence, structure, links, signs, quantities and totals, not image recognition. A review note is not a failed check. Fresh clones can run `npm test` with [fictional examples](../apps/api/src/scripts/receipt-experiment/receipt.test.ts) alone.
+
+The private baseline contains six Danish supermarket receipts and two non-food receipts photographed twice each. Treat the two angles as separate scans of the same purchase. Two multi-receipt images and a Norwegian receipt are outside the baseline. Only use the prepared copies for the comparison, never send expected answers or notes, and keep originals, results and credentials out of Git. The copies still reveal purchases.
+
+### Reading a receipt
+
+- Preserve the printed description and order. Record one signed amount in integer øre per financial effect. Keep repeated products separate. Do not count payment lines, included VAT, savings summaries or a repeated net amount as purchases.
+- Include quantities and unit prices when printed. A pack size in a name is not a purchase quantity. Use `null` for missing facts, not zero. Use the purchase date (`YYYY-MM-DD`) and local time (`HH:mm`) when legible. Flag uncertain readings rather than guessing to balance the total.
+- A discount's `appliesTo` is the **one-based** position of a purchase or return, or `null` if unclear. A returned item can reverse a discount with a positive amount. Count each signed entry once regardless of links. Keep deposits and returned deposits distinct from goods.
+- Score category suggestions (food, drink, non-food or unknown) separately from the printed evidence. They are not final budget rules. Do not infer exact catalogue identities.
+
+### Model comparison
 
 1. Agree on sample handling, providers and a small experiment budget within the monthly ceiling. Do not commit real receipt photos, private results or API credentials. Payment details and loyalty identifiers are not needed for this test.
 2. Choose 5–10 real photos from several chains such as Netto, REMA 1000, Føtex, Lidl or 365discount. Include a clear short receipt and difficult examples: faint print, folds, long receipts, decimal commas, weighed produce, repeated items, multi-buy or membership discounts, _pant_, returns and mixed food/non-food purchases.
@@ -78,13 +91,13 @@ A matching total is useful but insufficient: two wrong prices can cancel out, or
 
 ### Hosting and cost
 
-These were discussion candidates, not a shortlist that must all be tested:
+Only the first pair is planned for the initial comparison:
 
-| Option                                  | Why consider it                                                          | What to check                                                                                                 |
-| --------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| OpenAI GPT-5.4 nano and mini            | Compare a light model with a more capable alternative from one provider. | Does mini reduce corrections enough to justify the extra cost or time?                                        |
-| Google Gemini 3.1 Flash-Lite            | Alternative lightweight cloud model.                                     | Compare on the same scans; check current account and data-handling terms.                                     |
-| Local Qwen3-VL, initially 4B via Ollama | Learn about self-hosting without per-call API charges.                   | Test actual GPU use, memory, cold starts, speed and electricity use. Smaller or larger variants are optional. |
+| Option                                  | Why consider it                                        | What to check                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| OpenAI GPT-6 Luna and GPT-5.4 mini      | Compare two price points with one provider.            | Does mini reduce corrections enough to justify the extra cost or time?                                        |
+| Google Gemini 3.1 Flash-Lite            | Alternative lightweight cloud model.                   | Compare on the same scans; check current account and data-handling terms.                                     |
+| Local Qwen3-VL, initially 4B via Ollama | Learn about self-hosting without per-call API charges. | Test actual GPU use, memory, cold starts, speed and electricity use. Smaller or larger variants are optional. |
 
 The intended Linux host reportedly has a GTX 1080 with 8 GB video memory, roughly a Ryzen 5 3600X and likely 16 GB system RAM (possibly 32 GB). These are owner estimates, not a hardware audit. Model download size alone does not establish that image processing fits in GPU memory. No hardware purchase is planned.
 
@@ -151,7 +164,7 @@ Later options are splitting purchases across stores or allowing equivalent produ
 
 ## Proposed sequence and open decisions
 
-Only the feature direction is agreed. Discuss each step and its verification before implementation.
+The offline part of step 1 is complete. Discuss each further step and its verification before implementation.
 
 1. **Recognition experiment:** measure real scans and inspect failure cases together.
 2. **Receipt design:** agree on ownership, image retention, categories, corrections, discounts and duplicate handling. Decide how unidentified lines can later reference products.

@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "vitest run",
+    "receipts:check": "tsx apps/api/src/scripts/receipt-experiment/check-samples.ts",
     "test:integration": "vitest run --config apps/api/test/vitest.integration.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

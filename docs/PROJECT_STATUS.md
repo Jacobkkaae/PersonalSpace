@@ -1,14 +1,14 @@
 # PersonalSpace handoff
 
-**2026-12-30 · Phase 4 — Receipt recognition and spending · Planning**
+**2026-12-31 · Phase 4 — Receipt recognition · Offline baseline ready**
 
-**Start here:** Read the [Phase 4 design brief](RECEIPTS_AND_PRODUCTS.md) for the owner's examples, reasoning, alternatives and open questions. The [first experiment](RECEIPTS_AND_PRODUCTS.md#first-experiment) is a proposal, not implementation approval.
+**Start here:** The [first experiment](RECEIPTS_AND_PRODUCTS.md#first-experiment) has a standalone [Zod schema and arithmetic checks](../apps/api/src/scripts/receipt-experiment/receipt.ts). No API connection, paid calls, app integration or database changes. The owner asked to stop before connecting to the API.
 
-**Priority:** Start with [Danish supermarket receipts](ROADMAP.md#receipts-spending-and-budgets). No receipt implementation, model benchmark or database change yet. The owner wants accurate extraction with little correction, ideally under a minute, and at most 50 DKK/month in AI usage. See [decisions and open options](DECISIONS.md#phase-4-direction).
+**Verified:** `npm run receipts:check` passed on the laptop: 8 receipts, 10 prepared photos, 107 signed entries. All expected totals balance. Missing dates, faint text and unallocated discounts still need review; recognition accuracy is not yet measured. `npm test` passed (53 tests including 8 fictional receipt cases) and `npm run typecheck:api` passed. The private images and answer key are local only, excluded from Git and both container build contexts.
 
-**Next conversation:** Discuss and agree on a small recognition experiment before implementing anything. Compare the same 5–10 representative receipt photos against manually checked results. Include mixed food/non-food purchases, weighted items, discounts, _pant_ and unclear print. Measure line and total accuracy, corrections needed, failures, end-to-end time and cost per receipt including retries. Agree on sample handling, providers and a test spending limit before paid calls. No provider or paid service has been chosen.
+**Next conversation:** Agree on the first API call and usage cap. The owner accepts redacted copies and a USD 5 prepaid credit purchase if needed. That is different from the proposed 5 DKK experiment usage limit and the 50 DKK monthly ceiling. Check available credits, model access and current pricing. Keep the key server-side and out of chat. Start with one prepared supermarket photo, then compare GPT-6 Luna and GPT-5.4 mini on identical inputs. Measure corrections, unflagged mistakes, time to reviewable output (target under a minute) and actual cost including retries.
 
-**Candidates, not selections:** GPT-5.4 nano, GPT-5.4 mini and Gemini 3.1 Flash-Lite were discussed. Recheck availability and prices before testing. A local comparison is optional (GTX 1080, roughly Ryzen 5 3600X and likely 16 GB RAM). Previous speed and cost estimates were illustrative, not benchmarks.
+**Open choices:** No production provider selected. Gemini or a local comparison remains optional. See the [design brief](RECEIPTS_AND_PRODUCTS.md#hosting-and-cost) for hosting trade-offs.
 
 **Later:** The [shared catalogue](ROADMAP.md#danish-supermarket-offers-and-product-catalogue) should support exact products in recipes and shopping lists. Continuous price collection is the goal; on-demand refresh fills gaps. Don't require a populated catalogue to test recognition or record purchases. Revisit [routing and camera policy](ROADMAP.md#phase-1-follow-up-by-milestone) when adding the first protected screen and photo capture.
 

@@ -16,12 +16,13 @@
 ## Phase 4 direction
 
 - **AI receipt recognition.** Prioritize accurate results with few corrections and a target of under one minute from submission to review. Paid cloud APIs are acceptable within a ceiling of **50 DKK per month** for AI usage. Choose based on measured results, not a preference for cloud or local hosting.
+- **First experiment only.** Compare GPT-6 Luna and GPT-5.4 mini on the same redacted copies. Keep signed receipt entries in order and suggest links from discounts to purchases or returns. This lets us verify the arithmetic without inventing a link or subtracting a discount twice. The [offline experiment](RECEIPTS_AND_PRODUCTS.md#first-experiment) is not an application or database contract.
 - **One product catalogue across features.** Receipts, recipe ingredients and shopping list entries should be able to reference the same exact product. Keep private purchases and their original amounts separate from changing catalogue data. Product identification can happen after a receipt is saved.
 - **Continuous updates plus manual refresh.** Keep collecting prices automatically. A user-triggered lookup supplements that process when an individual price is stale. Track when each source actually observed the price.
 
 ### Options to evaluate, not commitments
 
-Start by comparing lightweight vision models on the same receipts. A structured extraction request with application-side checks may be sufficient. Consider a stronger model for difficult scans or an agent that can search for products and ask follow-up questions only if the benefits justify extra time and cost. No provider, agent framework, spending mechanism or database design has been selected.
+A structured extraction request with application-side checks may be sufficient. Consider a stronger model for difficult scans or an agent that can search for products and ask follow-up questions only if the benefits justify extra time and cost. No production provider, agent framework, spending mechanism or database design has been selected.
 
 Investigate [Prej](https://prej.dk/api) for Danish price lookups and [Open Food Facts](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorial-off-api/) for barcode and nutrition data. Check coverage, quotas, licensing and permitted storage before integration. Do not assume either source covers every item or permits copying a full catalogue.
 
